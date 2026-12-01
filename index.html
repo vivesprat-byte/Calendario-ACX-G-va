@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Comité ACERINOX Gavà</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#123d75">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Comité ACX">
 <style>
 :root{color-scheme:dark;--bg:#0c1522;--card:#17232f;--tx:#e8eef6;--mu:#93a1b3;--bl:#1a5fb4;--M:#1e5aa8;--T:#c9731f;--D:#b3262d;--S:#6b7280;--V:#2f8f4e;--N:#5b4bb3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -141,6 +148,7 @@ document.addEventListener("input",e=>{
   NOTES[NK(S.mes,S.dia)]=v;guarda(NK(S.mes,S.dia),v);
   const c=document.querySelector(".d.sel");if(c)c.classList.toggle("has",!!(v.p||v.h||v.d));
 });
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 firebase.initializeApp(FIREBASE_CONFIG);
 const auth=firebase.auth(),db=firebase.firestore();
 auth.onAuthStateChanged(async u=>{
