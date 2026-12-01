@@ -24,7 +24,7 @@ h2{text-align:center;font-size:22px;margin:12px 0}
 .d{position:relative;border:0;padding:0;font-family:inherit;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:3px;font-size:9px;color:#fff;background:#222d3a}
 .big .d{font-size:16px;border-radius:6px;aspect-ratio:1.1}.big .g{gap:5px}.big .g i{font-size:13px}
 .M{background:var(--M)}.T{background:var(--T)}.D{background:var(--D)}.S{background:var(--S)}.V{background:var(--V)}.N{background:var(--N)}
-.FR{background:repeating-linear-gradient(45deg,#c24b7a 0 3px,#d9a441 3px 6px)}
+.FR{background:#d946a8}
 .e{background:#1b2633;color:var(--mu)}.X{background:#000;color:#6b7280}
 .leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border:1px solid #2c3a4a;border-radius:10px;padding:10px;margin-top:14px;font-size:13px}
 .leg span:before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px;background:var(--c);border:1px solid #3a4756}
@@ -78,7 +78,7 @@ function auto(m){
 // ===== ESTADO Y VISTAS =====
 const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const LEY=[["M","Mañana"],["T","Tarde"],["S","Sábados"],["D","Domingos y festivos"],["V","Vacaciones"],["F","Fiestas recuperadas"],["N","Turno de noche"],["-","No hay turno de noche"]];
-const COL={M:"var(--M)",S:"var(--S)",T:"var(--T)",V:"var(--V)",D:"var(--D)",F:"repeating-linear-gradient(45deg,#c24b7a 0 3px,#d9a441 3px 6px)",N:"var(--N)","-":"#000"};
+const COL={M:"var(--M)",S:"var(--S)",T:"var(--T)",V:"var(--V)",D:"var(--D)",F:"#d946a8",N:"var(--N)","-":"#000"};
 let S={user:null,msg:"",tab:"turnos",turno:null,mes:null,dia:null,y:ANIOS.includes(new Date().getFullYear())?new Date().getFullYear():ANIOS[ANIOS.length-1]};
 const $=id=>document.getElementById(id);
 function mes(m,big){
@@ -129,6 +129,9 @@ document.addEventListener("click",e=>{
   else if(b.dataset.d){S.dia=+b.dataset.d}
   else if(b.id=="go"){auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(()=>{S.msg="Correo o contraseña incorrectos.";vista()});return}
   else if(b.id=="who"){auth.signOut();return}
+  else if(b.dataset.s){let nm=S.mes+ +b.dataset.s,ny=S.y;if(nm<0){nm=11;ny--}else if(nm>11){nm=0;ny++}if(ANIOS.includes(ny)){S.mes=nm;S.y=ny;S.dia=null}}
+  else if(b.dataset.y){const ny=S.y+ +b.dataset.y;if(ANIOS.includes(ny))S.y=ny}
+  else if(b.dataset.n){S.tab=b.dataset.n;S.mes=null;S.dia=null;if(b.dataset.n=="turnos")S.turno=null}
   else if(b.id=="back"){if(S.mes!=null){S.mes=null;S.dia=null}else if(S.tab=="cal"&&S.turno){S.turno=null;S.tab="turnos"}else S.tab="turnos"}
   const st=$("main").scrollTop;vista();if(b.dataset.d)$("main").scrollTop=st;
 });
