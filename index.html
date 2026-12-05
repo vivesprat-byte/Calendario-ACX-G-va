@@ -38,7 +38,7 @@ h2{text-align:center;font-size:22px;margin:12px 0}
 .note{border:1px solid #2c3a4a;border-radius:10px;padding:12px;margin-top:12px;font-size:14px}.note b{display:block;margin-bottom:4px}
 .nav{display:flex;margin:12px 16px 6px;justify-content:space-between}.nav button{background:none;border:0;color:var(--tx);font-size:22px;cursor:pointer}
 .card{background:var(--card);border-radius:10px;padding:14px;margin:10px 0;font-size:15px;color:var(--mu)}
-.big .d{cursor:pointer}.sel{outline:2px solid #fff;outline-offset:1px}.has{box-shadow:inset 0 0 0 3px #ffd60a;font-weight:700}.year .has{box-shadow:inset 0 0 0 2px #ffd60a}
+.big .d{cursor:pointer}.sel{outline:2px solid #fff;outline-offset:1px}.has{font-weight:700}.leg.an span:before{background:none;border:3px solid var(--c)}
 .note label{display:block;margin-top:10px;font-size:13px;color:var(--mu)}
 .note textarea{display:block;width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #2c3a4a;background:#101a27;color:var(--tx);font:inherit;font-size:14px;resize:vertical}
 .note select{display:block;width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #2c3a4a;background:#101a27;color:var(--tx);font:inherit;font-size:15px}
@@ -94,20 +94,25 @@ const $=id=>document.getElementById(id);
 function mes(m,big){
   const off=(new Date(Date.UTC(S.y,m,1)).getUTCDay()+6)%7,n=new Date(Date.UTC(S.y,m+1,0)).getUTCDate();
   let h=["L","M","X","J","V","S","D"].map(x=>`<i>${x}</i>`).join("")+'<span></span>'.repeat(off);
-  for(let d=1;d<=n;d++){const c=codigo(S.turno,S.y,m,d),k=c=="F"?"FR":c=="-"?"X":c||"e";h+=big?`<button class="d ${k}${S.dia===d?" sel":""}${hay(m,d)?" has":""}" data-d="${d}">${d}</button>`:`<div class="d ${k}${hay(m,d)?" has":""}">${d}</div>`}
+  for(let d=1;d<=n;d++){const c=codigo(S.turno,S.y,m,d),k=c=="F"?"FR":c=="-"?"X":c||"e";h+=big?`<button class="d ${k}${S.dia===d?" sel":""}${hay(m,d)?" has":""}" data-d="${d}"${anillo(m,d,3)}>${d}</button>`:`<div class="d ${k}${hay(m,d)?" has":""}"${anillo(m,d,2)}>${d}</div>`}
   return`<div class="g">${h}</div>`;
 }
-const leyenda=cs=>`<div class="leg">${LEY.filter(l=>cs.includes(l[0])).map(l=>`<span style="--c:${COL[l[0]]}">${l[1]}</span>`).join("")}</div>`;
+const leyenda=cs=>`<div class="leg">${LEY.filter(l=>cs.includes(l[0])).map(l=>`<span style="--c:${COL[l[0]]}">${l[1]}</span>`).join("")}</div>`+leyAn();
 const esc=s=>String(s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 let NOTES={};const TM={};
 const NK=(m,d)=>`${S.y}-${m+1}-${d}`;
 function ld(m,d){return NOTES[NK(m,d)]||{}}
-const hay=(m,d)=>{const v=ld(m,d);return !!(Number(v.p)||Number(v.h)||v.d===true||v.a===true)};
+const TIPOS=[["h","#ffd60a","Horas extra"],["p","#00e5ff","Horas de permiso (convenio)"],["d","#9cff2e","Dietas"],["a","#ff8fd0","Asuntos propios"]];
+const activos=v=>TIPOS.filter(t=>(t[0]=="d"||t[0]=="a")?v[t[0]]===true:Number(v[t[0]])>0);
+const sombra=(v,w)=>activos(v).map((t,i)=>`inset 0 0 0 ${w*(i+1)}px ${t[1]}`).join(",");
+const hay=(m,d)=>activos(ld(m,d)).length>0;
+const anillo=(m,d,w)=>{const s=sombra(ld(m,d),w);return s?` style="box-shadow:${s}"`:""};
+const leyAn=()=>`<div class="leg an">${TIPOS.map(t=>`<span style="--c:${t[1]}">${t[2]}</span>`).join("")}</div>`;
 function guarda(k,v){clearTimeout(TM[k]);TM[k]=setTimeout(()=>{db.collection("notas").doc(S.user.uid).collection("dias").doc(k).set({p:v.p||"",h:v.h||"",d:v.d===true,a:v.a===true}).catch(()=>alert("No se pudo guardar. Revisa la conexión."))},600)}
 function campos(v){
   const sel=(f,t)=>`<label>${t}<select data-f="${f}"><option value="">Ninguna</option>${[1,2,3,4,5,6,7,8].map(i=>`<option value="${i}"${String(v[f])===String(i)?" selected":""}>${i} ${i==1?"hora":"horas"}</option>`).join("")}</select></label>`;
   const chk=(f,t)=>`<label class="ck"><input type="checkbox" data-f="${f}"${v[f]===true?" checked":""}> ${t}</label>`;
-  return sel("h","Horas extra")+sel("p","Horas de permiso")+chk("d","Dietas")+chk("a","Día de asuntos propios");
+  return sel("h","Horas extra")+sel("p","Horas de permiso (convenio)")+chk("d","Dietas")+chk("a","Día de asuntos propios");
 }
 function anota(m){
   const g=NOTAS[S.y+"-"+(m+1)]||auto(m),d=S.dia,v=d?ld(m,d):{};
@@ -154,7 +159,7 @@ document.addEventListener("input",e=>{
   const f=e.target.dataset&&e.target.dataset.f;if(!f||S.mes==null||!S.dia)return;
   const v=ld(S.mes,S.dia);v[f]=e.target.type=="checkbox"?e.target.checked:e.target.value;
   NOTES[NK(S.mes,S.dia)]=v;guarda(NK(S.mes,S.dia),v);
-  const c=document.querySelector(".d.sel");if(c)c.classList.toggle("has",!!(Number(v.p)||Number(v.h)||v.d===true||v.a===true));
+  const c=document.querySelector(".d.sel");if(c){c.style.boxShadow=sombra(v,3);c.classList.toggle("has",activos(v).length>0)}
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 firebase.initializeApp(FIREBASE_CONFIG);
