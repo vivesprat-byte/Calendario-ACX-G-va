@@ -38,7 +38,7 @@ h2{text-align:center;font-size:22px;margin:12px 0}
 .note{border:1px solid #2c3a4a;border-radius:10px;padding:12px;margin-top:12px;font-size:14px}.note b{display:block;margin-bottom:4px}
 .nav{display:flex;margin:12px 16px 6px;justify-content:space-between}.nav button{background:none;border:0;color:var(--tx);font-size:22px;cursor:pointer}
 .card{background:var(--card);border-radius:10px;padding:14px;margin:10px 0;font-size:15px;color:var(--mu)}
-.big .d{cursor:pointer}.sel{outline:2px solid #fff;outline-offset:1px}.has{font-weight:700}.leg.an span:before{background:none;border:3px solid var(--c)}
+.big .d{cursor:pointer}.sel{transform:scale(1.2);z-index:2;filter:drop-shadow(0 0 3px #000)}.has{font-weight:700}.leg.an span:before{background:none;border:3px solid var(--c)}
 .note label{display:block;margin-top:10px;font-size:13px;color:var(--mu)}
 .note textarea{display:block;width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #2c3a4a;background:#101a27;color:var(--tx);font:inherit;font-size:14px;resize:vertical}
 .note select{display:block;width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #2c3a4a;background:#101a27;color:var(--tx);font:inherit;font-size:15px}
@@ -102,22 +102,23 @@ const esc=s=>String(s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 let NOTES={};const TM={};
 const NK=(m,d)=>`${S.y}-${m+1}-${d}`;
 function ld(m,d){return NOTES[NK(m,d)]||{}}
-const TIPOS=[["h","#ffd60a","Horas extra"],["p","#00e5ff","Horas de permiso (convenio)"],["d","#9cff2e","Dietas"],["a","#ff8fd0","Asuntos propios"]];
-const activos=v=>TIPOS.filter(t=>(t[0]=="d"||t[0]=="a")?v[t[0]]===true:Number(v[t[0]])>0);
+const TIPOS=[["h","#ffe600","Horas extra"],["p","#a6ff1a","Horas de permiso (convenio)"],["d","#ffffff","Dietas"],["a","#d68cff","Asuntos propios"],["mc","#7dffe3","Médico de cabecera"],["me","#00bfa6","Médico especialista"]];
+const BOOL=["d","a","mc","me"];
+const activos=v=>TIPOS.filter(t=>BOOL.includes(t[0])?v[t[0]]===true:Number(v[t[0]])>0);
 const sombra=(v,w)=>activos(v).map((t,i)=>`inset 0 0 0 ${w*(i+1)}px ${t[1]}`).join(",");
 const hay=(m,d)=>activos(ld(m,d)).length>0;
 const anillo=(m,d,w)=>{const s=sombra(ld(m,d),w);return s?` style="box-shadow:${s}"`:""};
 const leyAn=()=>`<div class="leg an">${TIPOS.map(t=>`<span style="--c:${t[1]}">${t[2]}</span>`).join("")}</div>`;
-function guarda(k,v){clearTimeout(TM[k]);TM[k]=setTimeout(()=>{db.collection("notas").doc(S.user.uid).collection("dias").doc(k).set({p:v.p||"",h:v.h||"",d:v.d===true,a:v.a===true}).catch(()=>alert("No se pudo guardar. Revisa la conexión."))},600)}
+function guarda(k,v){clearTimeout(TM[k]);TM[k]=setTimeout(()=>{db.collection("notas").doc(S.user.uid).collection("dias").doc(k).set({p:v.p||"",h:v.h||"",d:v.d===true,a:v.a===true,mc:v.mc===true,me:v.me===true}).catch(()=>alert("No se pudo guardar. Revisa la conexión."))},600)}
 function campos(v){
   const sel=(f,t)=>`<label>${t}<select data-f="${f}"><option value="">Ninguna</option>${[1,2,3,4,5,6,7,8].map(i=>`<option value="${i}"${String(v[f])===String(i)?" selected":""}>${i} ${i==1?"hora":"horas"}</option>`).join("")}</select></label>`;
   const chk=(f,t)=>`<label class="ck"><input type="checkbox" data-f="${f}"${v[f]===true?" checked":""}> ${t}</label>`;
-  return sel("h","Horas extra")+sel("p","Horas de permiso (convenio)")+chk("d","Dietas")+chk("a","Día de asuntos propios");
+  return sel("h","Horas extra")+sel("p","Horas de permiso (convenio)")+chk("d","Dietas")+chk("a","Día de asuntos propios")+chk("mc","Médico de cabecera")+chk("me","Médico especialista");
 }
 function anota(m){
   const g=NOTAS[S.y+"-"+(m+1)]||auto(m),d=S.dia,v=d?ld(m,d):{};
   return(g?`<div class="note"><b>Notas de ${MESES[m]}:</b><div class="gen">${g}</div></div>`:"")+`<div class="note"><b>${d?`Mis anotaciones del ${d} de ${MESES[m]}:`:"Mis anotaciones"}</b>`+(d?
-  campos(v):`<div class="gen">Toca un día del calendario para anotar horas extra, permisos, dietas o asuntos propios.</div>`)+`</div>`;
+  campos(v):`<div class="gen">Toca un día del calendario para anotar horas extra, permisos, dietas, asuntos propios o visitas al médico.</div>`)+`</div>`;
 }
 function vista(){
   let h="";
