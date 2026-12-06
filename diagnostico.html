@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico de la app</title>
+<style>
+body{margin:0;padding:16px;font-family:Roboto,system-ui,sans-serif;background:#c4c7cb;color:#0a1b46}
+h1{font-size:20px;margin:4px 0 12px}h2{font-size:15px;margin:18px 0 6px;color:#12307a}
+.c{background:#f1f2f3;border:1px solid #868b91;border-radius:10px;padding:12px;margin-bottom:10px;font-size:14px;line-height:1.5}
+.ok{color:#1b7a3a;font-weight:700}.mal{color:#b3262d;font-weight:700}
+img{width:96px;height:96px;border:1px solid #868b91;border-radius:14px;background:#fff}
+.f{display:flex;gap:10px;flex-wrap:wrap}.f div{text-align:center;font-size:12px}
+button{width:100%;padding:14px;border-radius:10px;border:1px solid #031033;background:#12307a;color:#fff;font-size:16px;font-weight:700;margin-top:8px}
+code{background:#dfe1e4;padding:1px 4px;border-radius:4px;word-break:break-all}
+</style></head><body>
+<h1>Diagnóstico de la app</h1>
+<div class="c" id="res">Comprobando…</div>
+<h2>Iconos que declara la app publicada</h2><div class="c"><div class="f" id="ic">…</div></div>
+<h2>Datos guardados en este móvil</h2><div class="c" id="sw">…</div>
+<button id="b">Borrar datos guardados de la app y recargar</button>
+<script>
+const T=document.getElementById.bind(document),L=[];
+const ok=t=>`<span class="ok">✔ ${t}</span>`,mal=t=>`<span class="mal">✘ ${t}</span>`;
+(async()=>{
+  try{
+    const r=await fetch("manifest.webmanifest?x="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const m=await r.json(),txt=JSON.stringify(m);
+    L.push("Identificador de la app: <code>"+(m.id||"(ninguno)")+"</code>");
+    L.push(/v4/.test(m.id||"")&&!/-v3/.test(txt)?ok("El manifiesto publicado es el nuevo (v4)"):mal("El manifiesto publicado es el ANTIGUO: falta subir <code>manifest.webmanifest</code> a GitHub"));
+    T("ic").innerHTML=(m.icons||[]).map(i=>`<div><img src="${i.src}?x=${Date.now()}" onerror="this.style.outline='3px solid #b3262d'"><br>${i.sizes}<br>${i.purpose||"any"}<br><small>${i.src}</small></div>`).join("")||"Sin iconos";
+    const index=await (await fetch("index.html?x="+Date.now(),{cache:"no-store"})).text();
+    L.push(/icon-192-v4\.png/.test(index)&&/apple-touch-icon-v4\.png/.test(index)?ok("<code>index.html</code> es el nuevo"):mal("<code>index.html</code> es el ANTIGUO: falta subirlo a GitHub"));
+  }catch(e){L.push(mal("No se pudo leer la app publicada: "+e.message))}
+  T("res").innerHTML=L.join("<br>");
+  const s=[];
+  if("serviceWorker" in navigator){const rs=await navigator.serviceWorker.getRegistrations();s.push(rs.length?"Service worker activo: "+rs.length:"Sin service worker");}
+  if(window.caches){const k=await caches.keys();s.push("Cachés guardadas: "+(k.join(", ")||"ninguna"));}
+  s.push(matchMedia("(display-mode: standalone)").matches?"Abierta como app instalada":"Abierta en el navegador");
+  T("sw").innerHTML=s.join("<br>");
+})();
+T("b").onclick=async()=>{
+  if("serviceWorker" in navigator)for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();
+  if(window.caches)for(const k of await caches.keys())await caches.delete(k);
+  location.reload();
+};
+</script></body></html>
