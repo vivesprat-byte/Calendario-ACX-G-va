@@ -70,6 +70,7 @@ background:linear-gradient(#c3cfe4,#e9f0fb);box-shadow:inset 0 2px 3px rgba(0,0,
 .who{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #6f83a4;color:var(--ink);font-size:15px;font-weight:500;cursor:pointer;
 background:linear-gradient(#f3f7fd,#c3d0e5);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.25)}
 .gt{margin:18px 0 4px;font-family:var(--cond);font-size:17px;letter-spacing:1.5px;text-transform:uppercase;color:var(--navy2)}
+.turn small.mio{display:block;margin-top:3px;font-size:11px;font-weight:500;letter-spacing:3px;color:#b9c8ee;text-shadow:none}
 .hint{color:var(--mu);text-align:center;font-size:14px;margin:0 0 6px}
 .lnk{display:block;margin:18px auto 6px;background:none;border:0;color:var(--navy2);text-decoration:underline;font-size:14px;font-weight:500;cursor:pointer}
 footer{display:flex;background:linear-gradient(#1a3a8a,#061844 55%,#030d2a);border-top:1px solid #4a6ab5;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
@@ -98,6 +99,9 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyA4zE7QToLdh4T7XVO0260M1cDIsdBR9-4",authDoma
 const DATA={"2024":{"Turno A":["DTTTMDDTTTTTSDMMMMMSDMMMMMSDTTT","TTSDTTTTTSDMMMMMSDMMMMMSDTTTT","TSDTTTTTSDMMMMMSDMMMMMSDFFFFDSD","DTTTTSDMMMMMSDMMMMMSDTTTTTSDTT","DMMSDMMMMMSDMMMMMSDDTTTTSDTTTTT","SDMMMMMSDMMMMMSDTTTTTSDDTTTTSD","MMMMMSDMMMMMSDTTTTTSDTTTTTSDMMM","MMSDMMMMMSDVVVVVVVVVVVVVVVVVVVV","VVVVVVVVMMDMMSDMMMMMSDFDTTTSDT","TTTTSDMMMMMDDMMMMMSDTTTTTSDTTTF","DSDMMMMMSDMMMMMSDTTTTTSDTTTTTS","DMMMMDSDMMMMMSDTTTTTSDFVDDFSDFV"],"Turno B":["DMMMFDDMMMMMSDTTTTTSDTTTTTSDMMM","MMSDMMMMMSDTTTTTSDTTTTTSDMMMM","MSDMMMMMSDTTTTTSDTTTTTSDMMMFDSD","DMMMMSDTTTTTSDTTTTTSDMMMMMSDMM","DFFSDTTTTTSDTTTTTSDDMMMMSDMMMMM","SDTTTTTSDTTTTTSDMMMMMSDDMMMMSD","TTTTTSDTTTTTSDMMMMMSDMMMMMSDVVV","VVVVVVVVVVVVVVVVVVVVVVVVVMMMMMS","DMMMMMSDTTDFFSDTTTTTSDMDMMMSDM","MMMMSDTTTTTDDTTTTTSDMMMMMSDMMMM","DSDTTTTTSDTTTTTSDMMMMMSDMMMMMS","DTTTTDSDTTTTTSDMMMMMSDFVDDFSDFV"],"Noche 1":["DTTT-DDTTTTTSDMMMMMSDMMMMMSDNNN","NNSDNNNNNSDTTTTTSDTTTTTSDMMMM","MSDMMMMMSDNNNNNSDNNNNNSD-------","DTTTTSDMMMMMSDMMMMMSDNNNNNSD--","D--SDTTTTTSDTTTTTSDDMMMMSDMMMMM","SDNNNNNSDNNNNNSDTTTTTSDDTTTTSD","MMMMMSDMMMMMSDNNNNNSDNNNNNSD---","-------------------------------","--------TTD--SDTTTTTSD-DMMMSDM","MMMMSDNNNNNDDNNNNNSDTTTTTSDTTT-","DSDMMMMMSDMMMMMSDNNNNNSDNNNNNS","DTTTTDSDTTTTTSDMMMMMSD---------"],"Noche 2":["DNNN-DDNNNNNSDTTTTTSDTTTTTSDMMM","MMSDMMMMMSDNNNNNSDNNNNNSDTTTT","TSDTTTTTSDMMMMMSDMMMMMSD-------","DNNNNSDTTTTTSDTTTTTSDMMMMMSD--","D--SDNNNNNSDNNNNNSDDTTTTSDTTTTT","SDMMMMMSDMMMMMSDNNNNNSDDNNNNSD","TTTTTSDTTTTTSDMMMMMSDMMMMMSD---","-------------------------------","--------NND--SDNNNNNSD-DTTTSDT","TTTTSDMMMMMDDMMMMMSDNNNNNSDNNN-","DSDTTTTTSDTTTTTSDMMMMMSDMMMMMS","DNNNNDSDNNNNNSDTTTTTSD---------"],"Noche 3":["DMMM-DDMMMMMSDNNNNNSDNNNNNSDTTT","TTSDTTTTTSDMMMMMSDMMMMMSDNNNN","NSDNNNNNSDTTTTTSDTTTTTSD-------","DMMMMSDNNNNNSDNNNNNSDTTTTTSD--","D--SDMMMMMSDMMMMMSDDNNNNSDNNNNN","SDTTTTTSDTTTTTSDMMMMMSDDMMMMSD","NNNNNSDNNNNNSDTTTTTSDTTTTTSD---","-------------------------------","--------MMD--SDMMMMMSD-DNNNSDN","NNNNSDTTTTTDDTTTTTSDMMMMMSDMMM-","DSDNNNNNSDNNNNNSDTTTTTSDTTTTTS","DMMMMDSDMMMMMSDNNNNNSD---------"]}};
 const AVISOS_ACTIVO=false;  // pon true para volver a mostrar la pestaña Avisos
 const VAC_ACTIVO=false;  // pon true cuando quieras activar el botón "Cambio de vacaciones"
+const GRUPOS={turnos:["Turno A","Turno B"],noches:["Noche 1","Noche 2","Noche 3"]};
+const grupoDe=t=>t&&t.indexOf("Noche")==0?"noches":"turnos";
+const SOLO_MIO=false;  // pon true para que cada persona vea solo su calendario (A o B y su noche)
 const TURNOS=["Turno A","Turno B","Noche 1","Noche 2","Noche 3"];
 const NOTAS={};   // notas del comité por mes, ej.: {"2024-3":"Revisión de turnos semanal."}
 const ANIOS=Object.keys(DATA).map(Number).sort();
@@ -216,8 +220,9 @@ function vista(){
     $("main").innerHTML=`<h2>Acceso</h2><p class="hint">${S.msg||"Entra con tu correo y tu contraseña."}</p><input id="em" type="email" placeholder="Correo" autocomplete="username"><input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password"><button class="turn" id="go">Entrar</button>`;
     $("foot").innerHTML="";return;
   }
-  if(S.tab=="turnos"||(S.tab=="cal"&&!S.turno)){
-    h=`<h2>Selecciona tu turno</h2>`+(S.user.noche?`<p class="hint">Tu turno es ${S.user.t}. Si hay noche, tu turno de noche es ${S.user.noche}.</p>`:"")+TURNOS.filter(t=>t==S.user.t||t==S.user.noche).map(t=>`<button class="turn" data-t="${t}">${t}</button>`).join("");
+  if(S.tab=="turnos"||S.tab=="noches"||(S.tab=="cal"&&!S.turno)){
+    const g=S.tab=="noches"?"noches":"turnos",mio=g=="noches"?S.user.noche:S.user.t;
+    h=`<h2>${g=="noches"?"Turnos de noche":"Turnos"}<small>Elige un calendario</small></h2>`+GRUPOS[g].filter(t=>!SOLO_MIO||t==S.user.t||t==S.user.noche||!S.user.t).map(t=>`<button class="turn" data-t="${t}">${t}${t==mio?'<small class="mio">Tu turno</small>':""}</button>`).join("");
   }else if(S.tab=="cal"&&S.mes==null&&S.vac){
     h=vacPanel();
   }else if(S.tab=="cal"&&S.mes==null){
@@ -232,7 +237,7 @@ function vista(){
     h=`<h2>Comité</h2><div class="card">Aquí irán los miembros del comité y sus datos de contacto.</div>`;
   }
   $("main").innerHTML=h;
-  $("foot").innerHTML=[["turnos",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>`,"Turnos"],["cal",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 18h2"/></svg>`,"Calendario"],["avisos",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>`,"Avisos"],["comite",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/></svg>`,"Comité"]].filter(t=>t[0]!="avisos"||AVISOS_ACTIVO).map(t=>`<button data-n="${t[0]}" class="${S.tab==t[0]?"on":""}"><b>${t[1]}</b>${t[2]}</button>`).join("");
+  $("foot").innerHTML=[["turnos",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>`,"Turnos"],["noches",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`,"Noches"],["avisos",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>`,"Avisos"],["comite",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/></svg>`,"Comité"]].filter(t=>t[0]!="avisos"||AVISOS_ACTIVO).map(t=>`<button data-n="${t[0]}" class="${S.tab==t[0]||(S.tab=="cal"&&grupoDe(S.turno)==t[0])?"on":""}"><b>${t[1]}</b>${t[2]}</button>`).join("");
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -249,8 +254,8 @@ document.addEventListener("click",e=>{
   else if(b.id=="who"){auth.signOut();return}
   else if(b.dataset.s){let nm=S.mes+ +b.dataset.s,ny=S.y;if(nm<0){nm=11;ny--}else if(nm>11){nm=0;ny++}if(ANIOS.includes(ny)){S.mes=nm;S.y=ny;S.dia=null}}
   else if(b.dataset.y){const ny=S.y+ +b.dataset.y;if(ANIOS.includes(ny))S.y=ny}
-  else if(b.dataset.n){S.tab=b.dataset.n;S.mes=null;S.dia=null;S.vac=false;if(b.dataset.n=="turnos")S.turno=null}
-  else if(b.id=="back"){if(S.vac)S.vac=false;else if(S.mes!=null){S.mes=null;S.dia=null}else if(S.tab=="cal"&&S.turno){S.turno=null;S.tab="turnos"}else S.tab="turnos"}
+  else if(b.dataset.n){S.tab=b.dataset.n;S.mes=null;S.dia=null;S.vac=false;if(b.dataset.n=="turnos"||b.dataset.n=="noches")S.turno=null}
+  else if(b.id=="back"){if(S.vac)S.vac=false;else if(S.mes!=null){S.mes=null;S.dia=null}else if(S.tab=="cal"&&S.turno){S.tab=grupoDe(S.turno);S.turno=null}else S.tab="turnos"}
   const st=$("main").scrollTop;vista();if(b.dataset.d)$("main").scrollTop=st;
 });
 document.addEventListener("input",e=>{
