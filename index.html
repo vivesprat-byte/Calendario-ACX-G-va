@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="2027-20261220">
+<meta name="app-version" content="2027-20261220b">
 <title>Comité ACERINOX Gavà</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192-v4.png">
@@ -107,7 +107,7 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyA4zE7QToLdh4T7XVO0260M1cDIsdBR9-4",authDoma
 const DATA={"2027":{"Turno A":["DSDMMDTTSDMMMMMSDMMMMMSDTTTTTSD","TTTTTSDMMMMMSDMMMMMSDTTTTTSD","TTTTTSDMMMMMSDMMMMMSDMMMFDSDDTT","TTSDMMMMMSDMMMMMSDTTTTTSDTTTTT","DDMMMMMSDMMMMMSDDTTTTSDTTTTTSDM","MMMMSDMMMMMSDTTTTTSDTTFDFSDMMM","MMSDMMMMMSDTTTTTSDTTTTTSDVVVVVV","VVVVVVVVVVVVVVVVVVVVVVMMMMMSDMM","MMMSDMMMMMDDTTTTTSDTTTTDSDMMMM","MSDMMMMMSDFDTTTSDTTTTTSDMMMMMSD","DMMMMSDTTTTTSDTTTTTSDMMMMMSDMM","MMMSDDFDTTSDTTTTTSDMMMMVSDFFFFV"],"Turno B":["DSDFFDMMSDTTTTTSDTTTTTSDMMMMMSD","MMMMMSDTTTTTSDTTTTTSDMMMMMSD","MMMMMSDTTTTTSDTTTTTSDTTFFDSDDMM","MMSDTTTTTSDTTTTTSDMMMMMSDMMMMM","DDTTTTTSDTTTTTSDDMMMMSDMMMMMSDT","TTTTSDTTTTTSDMMMMMSDMMMDFSDTTT","TTSDTTTTTSDMMMMMSDMMMMMSDMMMMMS","DVVVVVVVVVVVVVVVVVVVVVVVVVVVVTT","TTTSDTTTTTDDMMMMMSDMMMMDSDTTTT","TSDTTTTTSDMDMMMSDMMMMMSDTTTTTSD","DTTTTSDMMMMMSDMMMMMSDTTTTTSDTT","TTTSDDFDMMSDMMMMMSDTTTTVDDFFFFV"],"Noche 1":["DSD--D--SDMMMMMSDNNNNNSDNNNNNSD","TTTTTSDTTTTTSDMMMMMSDMMMMMSD","NNNNNSDNNNNNSDTTTTTSD----DSDDMM","MMSDMMMMMSDNNNNNSDNNNNNSDTTTTT","DDTTTTTSDMMMMMSDDMMMMSDNNNNNSDN","NNNNSDTTTTTSDTTTTTSD---D-SDMMM","MMSDNNNNNSDNNNNNSDTTTTTSD-----V","V-----VV-----VV-----VV-----SDTT","TTTSDMMMMMDDMMMMMSDNNNNDSDNNNN","NSDTTTTTSDFDTTTSDMMMMMSDMMMMMSD","DNNNNSDNNNNNSDTTTTTSDTTTTTSDMM","MMMSDD-D--SDNNNNNSD----VSD----V"],"Noche 2":["DSD--D--SDTTTTTSDMMMMMSDMMMMMSD","NNNNNSDNNNNNSDTTTTTSDTTTTTSD","MMMMMSDMMMMMSDNNNNNSD----DSDDTT","TTSDTTTTTSDMMMMMSDMMMMMSDNNNNN","DDNNNNNSDTTTTTSDDTTTTSDMMMMMSDM","MMMMSDNNNNNSDNNNNNSD---D-SDTTT","TTSDMMMMMSDMMMMMSDNNNNNSD-----V","V-----VV-----VV-----VV-----SDNN","NNNSDTTTTTDDTTTTTSDMMMMDSDMMMM","MSDNNNNNSDFDNNNSDTTTTTSDTTTTTSD","DMMMMSDMMMMMSDNNNNNSDNNNNNSDTT","TTTSDD-D--SDMMMMMSD----VSD----V"],"Noche 3":["DSD--D--SDNNNNNSDTTTTTSDTTTTTSD","MMMMMSDMMMMMSDNNNNNSDNNNNNSD","TTTTTSDTTTTTSDMMMMMSD----DSDDNN","NNSDNNNNNSDTTTTTSDTTTTTSDMMMMM","DDMMMMMSDNNNNNSDDNNNNSDTTTTTSDT","TTTTSDMMMMMSDMMMMMSD---D-SDNNN","NNSDTTTTTSDTTTTTSDMMMMMSD-----V","V-----VV-----VV-----VV-----SDMM","MMMSDNNNNNDDNNNNNSDTTTTDSDTTTT","TSDMMMMMSDMDMMMSDNNNNNSDNNNNNSD","DTTTTSDTTTTTSDMMMMMSDMMMMMSDNN","NNNSDD-D--SDTTTTTSD----VSD----V"]}};
 const AVISOS_ACTIVO=false;  // pon true para volver a mostrar la pestaña Avisos
 const VAC_ACTIVO=false;  // pon true cuando quieras activar el botón "Cambio de vacaciones"
-const VERSION="2027-20261220";
+const VERSION="2027-20261220b";
 const GRUPOS={turnos:["Turno A","Turno B"],noches:["Noche 1","Noche 2","Noche 3"]};
 const grupoDe=t=>t&&t.indexOf("Noche")==0?"noches":"turnos";
 const misNoches=()=>((S.user&&S.user.noche)||"").split(",").map(s=>s.trim()).filter(Boolean);
@@ -281,11 +281,14 @@ function altaHtml(){
   const res=(S.altaRes||[]).map(x=>typeof x=="string"?`<div>${esc(x)}</div>`:`<div class="${x.k==1?"okk":x.k==0?"mal":""}"${x.k==3?' style="font-weight:700;margin-bottom:6px"':""}>${esc(x.m)}</div>`).join("");
   return`<div class="note"><b>Alta de usuarios</b>Pega la lista copiada del Excel (columnas: nombre, turno, noche, email, contraseña, administrador) o elige el archivo CSV.<label>Archivo CSV<input id="altaf" type="file" accept=".csv,.txt"></label><label>Lista<textarea id="altacsv" rows="8" placeholder="nombre;turno;noche;email;contraseña;administrador"></textarea></label><label class="ck"><input type="checkbox" id="altareset">Enviar a cada persona un correo para que elija su contraseña</label><button class="turn" data-aa="1" style="margin-top:14px"${S.altaBusy?" disabled":""}>${S.altaBusy?"Creando…":"Crear cuentas"}</button></div>`+(res?`<div class="note res">${res}</div>`:"")+`<button class="lnk" data-ab="1">Volver</button>`;
 }
+function cuentaHtml(){
+  return`<div class="note"><b>Mi cuenta</b>Cambiar mi contraseña<label>Contraseña nueva<input id="cp1" type="password" autocomplete="new-password" placeholder="Al menos 6 caracteres"></label><label>Repite la contraseña nueva<input id="cp2" type="password" autocomplete="new-password"></label><button class="turn" data-cp="1" style="margin-top:14px">Cambiar contraseña</button>${S.cmsg?`<p style="margin:10px 0 0;font-weight:600">${esc(S.cmsg)}</p>`:""}</div><button class="lnk" data-so="1">Cerrar sesión</button>`;
+}
 function vista(){
   let h="";
   $("un").textContent=S.user?S.user.n:"";
   if(!S.user){
-    $("main").innerHTML=`<h2>Acceso</h2><p class="hint">${S.msg||"Entra con tu correo y tu contraseña."}</p><input id="em" type="email" placeholder="Correo" autocomplete="username"><input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password"><button class="turn" id="go">Entrar</button>`;
+    $("main").innerHTML=`<h2>Acceso</h2><p class="hint">${S.msg||"Entra con tu correo y tu contraseña."}</p><input id="em" type="email" placeholder="Correo" autocomplete="username" value="${esc(S.emailTmp||"")}"><input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password"><button class="turn" id="go">Entrar</button><button class="lnk" id="olv">He olvidado mi contraseña</button>`;
     $("foot").innerHTML="";return;
   }
   if(S.tab=="turnos"||S.tab=="noches"||(S.tab=="cal"&&!S.turno)){
@@ -302,7 +305,7 @@ function vista(){
   }else if(S.tab=="avisos"){
     h=avisosHtml();
   }else{
-    h=`<h2>Comité</h2>`+(S.user.admin?altaHtml():`<div class="card">Aquí irán los miembros del comité y sus datos de contacto.</div>`);
+    h=`<h2>Comité</h2>`+(S.user.admin?altaHtml():`<div class="card">Aquí irán los miembros del comité y sus datos de contacto.</div>`)+cuentaHtml();
   }
   $("main").className=(S.user&&S.tab=="cal"&&S.turno)?(grupoDe(S.turno)=="noches"?"g-n":"g-ab"):"";
   $("main").innerHTML=h;
@@ -315,6 +318,9 @@ document.addEventListener("click",e=>{
   else if(b.dataset.d){S.dia=+b.dataset.d}
   else if(b.dataset.ap){const t=$("av"),v=t&&t.value.trim();if(!v)return;avPublica(v);S.compartido="";t.value="";if(typeof avRefresca=="function")vista();return}
   else if(b.dataset.ad){const id=b.dataset.ad;if(S.borrar==id){S.borrar=null;avBorra(id)}else{S.borrar=id}}
+  else if(b.dataset.cp){const a=$("cp1"),c=$("cp2");if(!a||!c)return;if(a.value.length<6){S.cmsg="La contraseña necesita al menos 6 caracteres.";vista();return}if(a.value!==c.value){S.cmsg="Las dos contraseñas no coinciden.";vista();return}
+    auth.currentUser.updatePassword(a.value).then(()=>{S.cmsg="✔ Contraseña cambiada.";vista()}).catch(e=>{S.cmsg=e&&e.code=="auth/requires-recent-login"?"Por seguridad, cierra sesión, vuelve a entrar y repite el cambio.":"No se pudo cambiar la contraseña.";vista()});return}
+  else if(b.dataset.so){auth.signOut();return}
   else if(b.dataset.al){S.alta=true;S.altaRes=null}
   else if(b.dataset.ab){S.alta=false;S.altaRes=null}
   else if(b.dataset.aa){if(!S.altaBusy)altaRun();return}
@@ -322,11 +328,12 @@ document.addEventListener("click",e=>{
   else if(b.dataset.vb){S.vac=false}
   else if(b.dataset.vc){const a=$("vo"),n=$("vn");if(!a||!n||!a.value||!n.value)return;vacGuarda(S.y,[...vacLee(S.y),a.value+">"+n.value])}
   else if(b.dataset.vu!==undefined){const l=vacLee(S.y).slice();l.splice(+b.dataset.vu,1);vacGuarda(S.y,l)}
-  else if(b.id=="go"){auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(()=>{S.msg="Correo o contraseña incorrectos.";vista()});return}
+  else if(b.id=="olv"){const e=($("em").value||"").trim();S.emailTmp=e;if(!e){S.msg="Escribe tu correo arriba y vuelve a pulsar «He olvidado mi contraseña».";vista();return}auth.sendPasswordResetEmail(e).then(()=>{S.msg="Si ese correo tiene cuenta, recibirás un mensaje para elegir una contraseña nueva (mira también en spam).";vista()}).catch(()=>{S.msg="No se pudo enviar el correo. Comprueba que está bien escrito.";vista()});return}
+  else if(b.id=="go"){S.emailTmp=($("em").value||"").trim();auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(()=>{S.msg="Correo o contraseña incorrectos.";vista()});return}
   else if(b.id=="who"){auth.signOut();return}
   else if(b.dataset.s){let nm=S.mes+ +b.dataset.s,ny=S.y;if(nm<0){nm=11;ny--}else if(nm>11){nm=0;ny++}if(ANIOS.includes(ny)){S.mes=nm;S.y=ny;S.dia=null}}
   else if(b.dataset.y){const ny=S.y+ +b.dataset.y;if(ANIOS.includes(ny))S.y=ny}
-  else if(b.dataset.n){S.tab=b.dataset.n;S.mes=null;S.dia=null;S.vac=false;S.alta=false;if(b.dataset.n=="turnos"||b.dataset.n=="noches")S.turno=null}
+  else if(b.dataset.n){S.tab=b.dataset.n;S.mes=null;S.dia=null;S.vac=false;S.alta=false;S.cmsg="";if(b.dataset.n=="turnos"||b.dataset.n=="noches")S.turno=null}
   else if(b.id=="back"){if(S.vac)S.vac=false;else if(S.mes!=null){S.mes=null;S.dia=null}else if(S.tab=="cal"&&S.turno){S.tab=grupoDe(S.turno);S.turno=null}else S.tab="turnos"}
   const st=$("main").scrollTop;vista();if(b.dataset.d)$("main").scrollTop=st;
 });
