@@ -29,6 +29,11 @@ const ok=t=>`<span class="ok">✔ ${t}</span>`,mal=t=>`<span class="mal">✘ ${t
     T("ic").innerHTML=(m.icons||[]).map(i=>`<div><img src="${i.src}?x=${Date.now()}" onerror="this.style.outline='3px solid #b3262d'"><br>${i.sizes}<br>${i.purpose||"any"}<br><small>${i.src}</small></div>`).join("")||"Sin iconos";
     const index=await (await fetch("index.html?x="+Date.now(),{cache:"no-store"})).text();
     L.push(/icon-192-v4\.png/.test(index)&&/apple-touch-icon-v4\.png/.test(index)?ok("<code>index.html</code> es el nuevo"):mal("<code>index.html</code> es el ANTIGUO: falta subirlo a GitHub"));
+    const v=(index.match(/name="app-version" content="([^"]+)"/)||[])[1];
+    L.push(v==="2027-20261220"?ok("Calendarios 2027 definitivos publicados (versión "+v+")"):mal("La app publicada es una versión ANTIGUA"+(v?" ("+v+")":"")+": en GitHub falta sustituir <code>index.html</code> por el del zip nuevo"));
+    L.push(/--M:#A4C2F4/.test(index)?ok("Colores del Excel nuevo"):mal("Colores antiguos: falta sustituir <code>index.html</code>"));
+    const sw=await (await fetch("sw.js?x="+Date.now(),{cache:"no-store"})).text();
+    L.push(/acx-v5/.test(sw)?ok("<code>sw.js</code> es el nuevo"):mal("<code>sw.js</code> es el antiguo: falta subirlo a GitHub"));
   }catch(e){L.push(mal("No se pudo leer la app publicada: "+e.message))}
   T("res").innerHTML=L.join("<br>");
   const s=[];

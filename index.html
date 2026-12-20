@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="app-version" content="2027-20261220">
 <title>Comité ACERINOX Gavà</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192-v4.png">
@@ -81,6 +82,12 @@ footer button.on{color:#fff;text-shadow:0 0 8px rgba(120,170,255,.8)}
 .aviso{background:linear-gradient(#f3f7fd,#cfdaec);border:1px solid #7488a8;border-radius:12px;box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.22);padding:13px;margin:12px 0;font-size:15px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
 .af{font-family:var(--cond);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--navy2);margin-bottom:6px}
 .aviso a{color:var(--navy2)}
+.res{line-height:1.55}.res .okk{color:#1b7a3a}.res .mal{color:#b3262d}
+.note input[type=file]{padding:8px;font-size:13px}
+.g-ab,.g-n{--M:#A4C2F4;--T:#93C47D;--S:#F9CB9C;--D:#FFE599;--V:#FF0000;--FR:#FFFF00;--N:#CCCCCC;--X:#000000}
+.d{color:#0a1b46;text-shadow:none;background-image:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 50%,rgba(0,0,0,.10))}
+.FR{background-color:var(--FR)}.X{background-color:var(--X);color:#fff}.d.V{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.ck input:checked:after{border-color:#fff}
 </style>
 </head>
 <body>
@@ -95,18 +102,18 @@ footer button.on{color:#fff;text-shadow:0 0 8px rgba(120,170,255,.8)}
 <script>
 // ===== CONFIGURACIÓN DE FIREBASE =====
 const FIREBASE_CONFIG={apiKey:"AIzaSyA4zE7QToLdh4T7XVO0260M1cDIsdBR9-4",authDomain:"calendario-comite-acx-gava.firebaseapp.com",projectId:"calendario-comite-acx-gava",storageBucket:"calendario-comite-acx-gava.firebasestorage.app",messagingSenderId:"589994163732",appId:"1:589994163732:web:60129726ed44b95aabb101"};
-// ===== DATOS: generados desde el Excel "Calendario Laboral 2027" (un carácter por día) =====
+// ===== DATOS: generados desde el Excel definitivo "Calendario 2027" (un carácter por día) =====
 // M mañana · T tarde · S sábado · D domingo/festivo · V vacaciones · F fiesta recuperada · N noche · - no hay turno de noche
-const DATA={"2027":{"Turno A":["DFDMMDMMSDTTTTTSDMMMMMSDTTTTTSD","MMMMMSDTTTTTSDMMMMMSDTTTTTSD","MMMMMSDTTTTTSDMMMMMSDTTTTDSDDMM","FFSDTTTTTSDMMMMMSDTTTTTSDMMMMM","DDTTTTTSDMMMMMSDTTTTTSDMMMMMSDT","TTTTSDMMMMMSDTTTTTSDMFFDMSDTTT","TTSDMMMMMSDTTTTTSDMMMMMSDTTTTTS","VVVVVVVVVVVVVVVVVVVVVVTTTTTSDMM","MMMSDTTTTTDDMMMMMSDTTTTTSDMMMM","MSDTTTTTSDMDMMMSDTTTTTSDMMMMMSD","DTTTTSDMMMMMSDTTTTTSDMMMMMSDTT","TTTSDDMDMMSDTTTTTSDMMMMVDDTFFFV"],"Turno B":["DFDTFDTTSDMMMMMSDTTTTTSDMMMMMSD","TTTTTSDMMMMMSDTTTTTSDMMMMMSD","TTTTTSDMMMMMSDTTTTTSDMMMMDSDDTT","TFSDMMMMMSDTTTTTSDMMMMMSDTTTTT","DDMMMMMSDTTTTTSDMMMMMSDTTTTTSDM","MMMMSDTTTTTSDMMMMMSDTTTDTSDMMM","MMSDTTTTTSDMMMMMSDTTTTTSDMMMMMS","VVVVVVVVVVVVVVVVVVVVVVMMMMMSDTT","TTTSDMMMMMDDTTTTTSDMMMMMFDTTTT","TSDMMMMMSDTDTTTSDMMMMMSDTTTTTSD","DMMMMSDTTTTTSDMMMMMSDTTTTTSDMM","MMMSDDFDTTSDMMMMMSDTTTTVDDMFFFV"],"Noche 1":["DSD--D--SDTTTTTSDMMMMMSDNNNNNSD","MMMMMSDTTTTTSDNNNNNSDTTTTTSD","MMMMMSDNNNNNSDMMMMMSDTTTTDSDDNN","NNSDTTTTTSDMMMMMSDNNNNNSDMMMMM","DDTTTTTSDNNNNNSDTTTTTSDMMMMMSDN","NNNNSDMMMMMSDTTTTTSDN--D-SDTTT","TTSDMMMMMSDNNNNNSDMMMMMSDTTTTTS","D-----SDVVVVVVVVVVVVVVVVVVVVVMM","MMMSDTTTTTDDNNNNNSDTTTTTSDMMMM","MSDNNNNNSDMDMMMSDTTTTTSDNNNNNSD","DTTTTSDMMMMMSDNNNNNSDMMMMMSDTT","TTTSDD-DNNSDTTTTTSDMMMMVDD----V"],"Noche 2":["DSDTTDTTSDNNNNNSDTTTTTSDMMMMMSD","NNNNNSDMMMMMSDTTTTTSDNNNNNSD","TTTTTSDMMMMMSDNNNNNSDMMMMDSDDTT","TTSDNNNNNSDTTTTTSDMMMMMSDNNNNN","DDMMMMMSDTTTTTSDNNNNNSDTTTTTSDM","MMMMSDNNNNNSDMMMMMSDTTTDTSDNNN","NNSDTTTTTSDMMMMMSDNNNNNSDMMMMMS","DTTTTTSDVVVVVVVVVVVVVVVVVVVVVNN","NNNSDMMMMMDDTTTTTSDNNNNNSDTTTT","TSDMMMMMSDNDNNNSDMMMMMSDTTTTTSD","DNNNNSDTTTTTSDMMMMMSDNNNNNSDMM","MMMSDDTDTTSDNNNNNSDTTTTVDDMMMMV"],"Noche 3":["DSDMMDMMSDTTTTTSDNNNNNSDTTTTTSD","MMMMMSDNNNNNSDMMMMMSDTTTTTSD","NNNNNSDTTTTTSDMMMMMSDNNN-DSDDMM","MMSDTTTTTSDNNNNNSDTTTTTSDMMMMM","DDNNNNNSDMMMMMSDTTTTTSDNNNNNSDT","TTTTSDMMMMMSDNNNNNSDMMMDMSDTTT","TTSDNNNNNSDTTTTTSDMMMMMSD-----S","DMMMMMSDVVVVVVVVVVVVVVVVVVVVVMM","MMMSDNNNNNDDMMMMMSDTTTTTSDNNNN","NSDTTTTTSDMDMMMSDNNNNNSDMMMMMSD","DTTTTSDNNNNNSDTTTTTSDMMMMMSDNN","NNNSDDMDMMSDTTTTTSDNNNNVDDTTTTV"]}};
+const DATA={"2027":{"Turno A":["DSDMMDTTSDMMMMMSDMMMMMSDTTTTTSD","TTTTTSDMMMMMSDMMMMMSDTTTTTSD","TTTTTSDMMMMMSDMMMMMSDMMMFDSDDTT","TTSDMMMMMSDMMMMMSDTTTTTSDTTTTT","DDMMMMMSDMMMMMSDDTTTTSDTTTTTSDM","MMMMSDMMMMMSDTTTTTSDTTFDFSDMMM","MMSDMMMMMSDTTTTTSDTTTTTSDVVVVVV","VVVVVVVVVVVVVVVVVVVVVVMMMMMSDMM","MMMSDMMMMMDDTTTTTSDTTTTDSDMMMM","MSDMMMMMSDFDTTTSDTTTTTSDMMMMMSD","DMMMMSDTTTTTSDTTTTTSDMMMMMSDMM","MMMSDDFDTTSDTTTTTSDMMMMVSDFFFFV"],"Turno B":["DSDFFDMMSDTTTTTSDTTTTTSDMMMMMSD","MMMMMSDTTTTTSDTTTTTSDMMMMMSD","MMMMMSDTTTTTSDTTTTTSDTTFFDSDDMM","MMSDTTTTTSDTTTTTSDMMMMMSDMMMMM","DDTTTTTSDTTTTTSDDMMMMSDMMMMMSDT","TTTTSDTTTTTSDMMMMMSDMMMDFSDTTT","TTSDTTTTTSDMMMMMSDMMMMMSDMMMMMS","DVVVVVVVVVVVVVVVVVVVVVVVVVVVVTT","TTTSDTTTTTDDMMMMMSDMMMMDSDTTTT","TSDTTTTTSDMDMMMSDMMMMMSDTTTTTSD","DTTTTSDMMMMMSDMMMMMSDTTTTTSDTT","TTTSDDFDMMSDMMMMMSDTTTTVDDFFFFV"],"Noche 1":["DSD--D--SDMMMMMSDNNNNNSDNNNNNSD","TTTTTSDTTTTTSDMMMMMSDMMMMMSD","NNNNNSDNNNNNSDTTTTTSD----DSDDMM","MMSDMMMMMSDNNNNNSDNNNNNSDTTTTT","DDTTTTTSDMMMMMSDDMMMMSDNNNNNSDN","NNNNSDTTTTTSDTTTTTSD---D-SDMMM","MMSDNNNNNSDNNNNNSDTTTTTSD-----V","V-----VV-----VV-----VV-----SDTT","TTTSDMMMMMDDMMMMMSDNNNNDSDNNNN","NSDTTTTTSDFDTTTSDMMMMMSDMMMMMSD","DNNNNSDNNNNNSDTTTTTSDTTTTTSDMM","MMMSDD-D--SDNNNNNSD----VSD----V"],"Noche 2":["DSD--D--SDTTTTTSDMMMMMSDMMMMMSD","NNNNNSDNNNNNSDTTTTTSDTTTTTSD","MMMMMSDMMMMMSDNNNNNSD----DSDDTT","TTSDTTTTTSDMMMMMSDMMMMMSDNNNNN","DDNNNNNSDTTTTTSDDTTTTSDMMMMMSDM","MMMMSDNNNNNSDNNNNNSD---D-SDTTT","TTSDMMMMMSDMMMMMSDNNNNNSD-----V","V-----VV-----VV-----VV-----SDNN","NNNSDTTTTTDDTTTTTSDMMMMDSDMMMM","MSDNNNNNSDFDNNNSDTTTTTSDTTTTTSD","DMMMMSDMMMMMSDNNNNNSDNNNNNSDTT","TTTSDD-D--SDMMMMMSD----VSD----V"],"Noche 3":["DSD--D--SDNNNNNSDTTTTTSDTTTTTSD","MMMMMSDMMMMMSDNNNNNSDNNNNNSD","TTTTTSDTTTTTSDMMMMMSD----DSDDNN","NNSDNNNNNSDTTTTTSDTTTTTSDMMMMM","DDMMMMMSDNNNNNSDDNNNNSDTTTTTSDT","TTTTSDMMMMMSDMMMMMSD---D-SDNNN","NNSDTTTTTSDTTTTTSDMMMMMSD-----V","V-----VV-----VV-----VV-----SDMM","MMMSDNNNNNDDNNNNNSDTTTTDSDTTTT","TSDMMMMMSDMDMMMSDNNNNNSDNNNNNSD","DTTTTSDTTTTTSDMMMMMSDMMMMMSDNN","NNNSDD-D--SDTTTTTSD----VSD----V"]}};
 const AVISOS_ACTIVO=false;  // pon true para volver a mostrar la pestaña Avisos
 const VAC_ACTIVO=false;  // pon true cuando quieras activar el botón "Cambio de vacaciones"
+const VERSION="2027-20261220";
 const GRUPOS={turnos:["Turno A","Turno B"],noches:["Noche 1","Noche 2","Noche 3"]};
 const grupoDe=t=>t&&t.indexOf("Noche")==0?"noches":"turnos";
 const misNoches=()=>((S.user&&S.user.noche)||"").split(",").map(s=>s.trim()).filter(Boolean);
 const SOLO_MIO=false;  // pon true para que cada persona vea solo su calendario (A o B y su noche)
 const TURNOS=["Turno A","Turno B","Noche 1","Noche 2","Noche 3"];
 const NOTAS={};
-const NOTAS_TURNO={"2027":{"Noche 1":["En los días que no hay turno de noche, se seguirá el turno A y B que corresponda","Fiestas recuperadas turno A: 2 de enero, 1 y 2 de abril, 22 y 23 de junio y 28,29 y 30 de diciembre.","Fiestas recuperadas turno B: 2 y 5 de enero, 2 de abril, 25 de septiembre y 7,28,29 y 30 de diciembre."],"Noche 2":["En los días que no hay turno de noche, se seguirá el turno A y B que corresponda","Fiestas recuperadas turno A: 2 de enero, 1 y 2 de abril, 22 y 23 de junio y 28,29 y 30 de diciembre.","Fiestas recuperadas turno B: 2 y 5 de enero, 2 de abril, 25 de septiembre y 7,28,29 y 30 de diciembre."],"Noche 3":["En los días que no hay turno de noche, se seguirá el turno A y B que corresponda","Fiestas recuperadas turno A: 2 de enero, 1 y 2 de abril, 22 y 23 de junio y 28,29 y 30 de diciembre.","Fiestas recuperadas turno B: 2 y 5 de enero, 2 de abril, 25 de septiembre y 7,28,29 y 30 de diciembre."]}};  // notas que acompañan al calendario de cada turno   // notas del comité por mes, ej.: {"2027-3":"Revisión de turnos semanal."}
 const ANIOS=Object.keys(DATA).map(Number).sort();
 function codigoRaw(turno,y,m,d){const s=((DATA[y]||{})[turno]||[])[m];return s?s[d-1]||"":""}
 function auto(m){
@@ -121,7 +128,7 @@ function auto(m){
 // ===== ESTADO Y VISTAS =====
 const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const LEY=[["M","Mañana"],["T","Tarde"],["S","Sábados"],["D","Domingos y festivos"],["V","Vacaciones"],["F","Fiestas recuperadas"],["N","Turno de noche"],["-","No hay turno de noche"]];
-const COL={M:"var(--M)",S:"var(--S)",T:"var(--T)",V:"var(--V)",D:"var(--D)",F:"#d946a8",N:"var(--N)","-":"#454b54"};
+const COL={M:"var(--M)",S:"var(--S)",T:"var(--T)",V:"var(--V)",D:"var(--D)",F:"var(--FR)",N:"var(--N)","-":"var(--X)"};
 let S={user:null,msg:"",tab:"turnos",turno:null,mes:null,dia:null,vac:false,y:ANIOS.includes(new Date().getFullYear())?new Date().getFullYear():ANIOS[ANIOS.length-1]};
 const $=id=>document.getElementById(id);
 function mes(m,big){
@@ -135,10 +142,10 @@ const esc=s=>String(s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 let NOTES={};const TM={};
 const NK=(m,d)=>`${S.y}-${m+1}-${d}`;
 function ld(m,d){return NOTES[NK(m,d)]||{}}
-const TIPOS=[["h","#ffe600","Horas extra"],["p","#a6ff1a","Horas de permiso (convenio)"],["d","#ffffff","Dietas"],["a","#d68cff","Asuntos propios"],["mc","#7dffe3","Médico de cabecera"],["me","#00bfa6","Médico especialista"]];
+const TIPOS=[["h","#8e24aa","Horas extra"],["p","#d81b60","Horas de permiso (convenio)"],["d","#00897b","Dietas"],["a","#5d4037","Asuntos propios"],["mc","#3949ab","Médico de cabecera"],["me","#7986cb","Médico especialista"]];
 const BOOL=["d","a","mc","me"];
 const activos=v=>TIPOS.filter(t=>BOOL.includes(t[0])?v[t[0]]===true:Number(v[t[0]])>0);
-const sombra=(v,w)=>activos(v).map((t,i)=>`inset 0 0 0 ${w*(i+1)}px ${t[1]}`).join(",");
+const sombra=(v,w)=>{const a=activos(v);return a.length?["inset 0 0 0 1px rgba(255,255,255,.9)"].concat(a.map((t,i)=>`inset 0 0 0 ${w*(i+1)+1}px ${t[1]}`),[`inset 0 0 0 ${w*a.length+2}px rgba(0,0,0,.5)`]).join(","):""};
 const hay=(m,d)=>activos(ld(m,d)).length>0;
 const anillo=(m,d,w)=>{const s=sombra(ld(m,d),w);return s?` style="box-shadow:${s}"`:""};
 function guarda(k,v){clearTimeout(TM[k]);TM[k]=setTimeout(()=>{db.collection("notas").doc(S.user.uid).collection("dias").doc(k).set({p:v.p||"",h:v.h||"",d:v.d===true,a:v.a===true,mc:v.mc===true,me:v.me===true}).catch(()=>alert("No se pudo guardar. Revisa la conexión."))},600)}
@@ -216,7 +223,64 @@ function avisosHtml(){
   h+=AV.length?AV.map(a=>`<div class="aviso"><div class="af">${fmtF(fechaDe(a))}</div><div>${linkify(esc(a.texto))}</div>${S.user.admin?`<button class="lnk" data-ad="${a.id}" style="margin:8px 0 0;text-align:left">${S.borrar==a.id?"¿Seguro? Pulsa otra vez para borrar":"Borrar"}</button>`:""}</div>`).join(""):`<div class="card">Todavía no hay avisos del comité.</div>`;
   return h;
 }
-const notasTurno=()=>{const n=(NOTAS_TURNO[S.y]||{})[S.turno]||[];return n.length?`<div class="note"><b>Notas del calendario</b>${n.map(esc).join("<br>")}</div>`:""};
+const MES_N=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function listaF(t){const por=[];((DATA[S.y]||{})[t]||[]).forEach((s,m)=>{const d=[];[...s].forEach((c,i)=>{if(c=="F")d.push(i+1)});if(d.length)por.push((d.length>1?d.slice(0,-1).join(", ")+" y "+d[d.length-1]:d[0])+" de "+MES_N[m])});return por.join("; ")}
+const notasTurno=()=>{if(grupoDe(S.turno)!="noches"||!DATA[S.y])return"";const n=["En los días que no hay turno de noche, se seguirá el turno A y B que corresponda.","Fiestas recuperadas turno A: "+listaF("Turno A")+".","Fiestas recuperadas turno B: "+listaF("Turno B")+"."];return`<div class="note"><b>Notas del calendario</b>${n.map(esc).join("<br>")}</div>`};
+const NOCHES_OK=["Noche 1","Noche 2","Noche 3"],RE_MAIL=/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/;
+function altaParse(t){
+  const r=[];
+  for(const l of t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){
+    const d=l.includes("\t")?"\t":l.includes(";")?";":",";
+    const c=l.split(d).map(x=>x.trim().replace(/^"|"$/g,""));
+    if(/^nombre$/i.test(c[0]))continue;
+    r.push({nombre:c[0]||"",turno:c[1]||"",noche:(c[2]||"").split(/[,/]/).map(x=>x.trim()).filter(Boolean).join(","),email:(c[3]||"").toLowerCase(),pwd:c[4]||"",admin:/^(s[ií]|true|1|x)$/i.test(c[5]||"")});
+  }
+  return r;
+}
+function altaValida(f){
+  if(!f.nombre)return"falta el nombre";
+  if(f.turno!="Turno A"&&f.turno!="Turno B")return'el turno debe ser "Turno A" o "Turno B"';
+  if(f.noche&&!f.noche.split(",").every(n=>NOCHES_OK.includes(n)))return"la noche debe ser Noche 1, Noche 2 o Noche 3";
+  if(!RE_MAIL.test(f.email))return"el email no es válido";
+  if(f.pwd.length<6)return"la contraseña necesita al menos 6 caracteres";
+  return"";
+}
+function altaError(e){
+  const c=e&&e.code||"";
+  if(c=="auth/wrong-password"||c=="auth/invalid-credential"||c=="auth/invalid-login-credentials")return"ya tenía cuenta con otra contraseña (no se ha tocado)";
+  if(c=="auth/weak-password")return"contraseña demasiado débil";
+  if(c=="auth/invalid-email")return"email no válido";
+  if(c=="auth/too-many-requests")return"demasiados intentos seguidos: espera unos minutos y repite solo las que fallen";
+  if(c=="permission-denied"||c=="firestore/permission-denied")return"sin permiso para guardar la ficha: comprueba que eres administrador y que has publicado las reglas nuevas";
+  return(e&&e.message)||"error desconocido";
+}
+async function altaRun(){
+  const ta=document.getElementById("altacsv"),rs=document.getElementById("altareset"),filas=altaParse(ta?ta.value:""),envio=!!(rs&&rs.checked);
+  if(!filas.length){S.altaRes=["No hay ninguna fila que crear. Pega la lista o elige el archivo."];vista();return}
+  S.altaRes=[];S.altaBusy=true;vista();
+  const app2=firebase.apps.find(a=>a.name=="alta")||firebase.initializeApp(FIREBASE_CONFIG,"alta"),a2=app2.auth();
+  const mio=((auth.currentUser&&auth.currentUser.email)||"").toLowerCase();let ok=0,mal=0;
+  for(const f of filas){
+    const err=altaValida(f);
+    if(err){S.altaRes.push({m:`✘ ${f.nombre||"(fila sin nombre)"}: ${err}`,k:0});mal++;vista();continue}
+    if(f.email==mio){S.altaRes.push({m:`– ${f.nombre}: es tu propia cuenta, no se toca`,k:2});vista();continue}
+    try{
+      let uid,nota="cuenta creada";
+      try{uid=(await a2.createUserWithEmailAndPassword(f.email,f.pwd)).user.uid}
+      catch(e){if(e.code=="auth/email-already-in-use"){uid=(await a2.signInWithEmailAndPassword(f.email,f.pwd)).user.uid;nota="ya tenía cuenta: ficha actualizada"}else throw e}
+      await db.collection("usuarios").doc(uid).set({nombre:f.nombre,turno:f.turno,noche:f.noche,admin:f.admin===true});
+      if(envio)await a2.sendPasswordResetEmail(f.email);
+      await a2.signOut();S.altaRes.push({m:`✔ ${f.nombre}: ${nota}`,k:1});ok++;
+    }catch(e){try{await a2.signOut()}catch(_){}S.altaRes.push({m:`✘ ${f.nombre}: ${altaError(e)}`,k:0});mal++}
+    vista();await new Promise(r=>setTimeout(r,350));
+  }
+  S.altaBusy=false;S.altaRes.unshift({m:`Terminado: ${ok} correctas y ${mal} con problemas.`,k:3});vista();
+}
+function altaHtml(){
+  if(!S.alta)return`<div class="note"><b>Administración</b>Da de alta a los trabajadores con la lista de nombres, turnos, correos y contraseñas.<button class="turn" data-al="1" style="margin-top:14px">Dar de alta usuarios</button></div>`;
+  const res=(S.altaRes||[]).map(x=>typeof x=="string"?`<div>${esc(x)}</div>`:`<div class="${x.k==1?"okk":x.k==0?"mal":""}"${x.k==3?' style="font-weight:700;margin-bottom:6px"':""}>${esc(x.m)}</div>`).join("");
+  return`<div class="note"><b>Alta de usuarios</b>Pega la lista copiada del Excel (columnas: nombre, turno, noche, email, contraseña, administrador) o elige el archivo CSV.<label>Archivo CSV<input id="altaf" type="file" accept=".csv,.txt"></label><label>Lista<textarea id="altacsv" rows="8" placeholder="nombre;turno;noche;email;contraseña;administrador"></textarea></label><label class="ck"><input type="checkbox" id="altareset">Enviar a cada persona un correo para que elija su contraseña</label><button class="turn" data-aa="1" style="margin-top:14px"${S.altaBusy?" disabled":""}>${S.altaBusy?"Creando…":"Crear cuentas"}</button></div>`+(res?`<div class="note res">${res}</div>`:"")+`<button class="lnk" data-ab="1">Volver</button>`;
+}
 function vista(){
   let h="";
   $("un").textContent=S.user?S.user.n:"";
@@ -226,7 +290,7 @@ function vista(){
   }
   if(S.tab=="turnos"||S.tab=="noches"||(S.tab=="cal"&&!S.turno)){
     const g=S.tab=="noches"?"noches":"turnos",mio=g=="noches"?misNoches():[S.user.t];
-    h=`<h2>${g=="noches"?"Turnos de noche":"Turnos"}<small>Elige un calendario</small></h2>`+GRUPOS[g].filter(t=>!SOLO_MIO||t==S.user.t||misNoches().includes(t)||!S.user.t).map(t=>`<button class="turn" data-t="${t}">${t}${mio.includes(t)?'<small class="mio">Tu turno</small>':""}</button>`).join("");
+    h=`<h2>${g=="noches"?"Turnos de noche":"Turnos"}<small>Elige un calendario</small></h2>`+GRUPOS[g].filter(t=>!SOLO_MIO||t==S.user.t||misNoches().includes(t)||!S.user.t).map(t=>`<button class="turn" data-t="${t}">${t}${mio.includes(t)?'<small class="mio">Tu turno</small>':""}</button>`).join("")+`<p class="hint" style="margin-top:22px">Calendarios 2027 definitivos · versión ${VERSION}</p>`;
   }else if(S.tab=="cal"&&S.mes==null&&S.vac){
     h=vacPanel();
   }else if(S.tab=="cal"&&S.mes==null){
@@ -238,8 +302,9 @@ function vista(){
   }else if(S.tab=="avisos"){
     h=avisosHtml();
   }else{
-    h=`<h2>Comité</h2><div class="card">Aquí irán los miembros del comité y sus datos de contacto.</div>`;
+    h=`<h2>Comité</h2>`+(S.user.admin?altaHtml():`<div class="card">Aquí irán los miembros del comité y sus datos de contacto.</div>`);
   }
+  $("main").className=(S.user&&S.tab=="cal"&&S.turno)?(grupoDe(S.turno)=="noches"?"g-n":"g-ab"):"";
   $("main").innerHTML=h;
   $("foot").innerHTML=[["turnos",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>`,"Turnos"],["noches",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`,"Noches"],["avisos",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>`,"Avisos"],["comite",`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/></svg>`,"Comité"]].filter(t=>t[0]!="avisos"||AVISOS_ACTIVO).map(t=>`<button data-n="${t[0]}" class="${S.tab==t[0]||(S.tab=="cal"&&grupoDe(S.turno)==t[0])?"on":""}"><b>${t[1]}</b>${t[2]}</button>`).join("");
 }
@@ -250,6 +315,9 @@ document.addEventListener("click",e=>{
   else if(b.dataset.d){S.dia=+b.dataset.d}
   else if(b.dataset.ap){const t=$("av"),v=t&&t.value.trim();if(!v)return;avPublica(v);S.compartido="";t.value="";if(typeof avRefresca=="function")vista();return}
   else if(b.dataset.ad){const id=b.dataset.ad;if(S.borrar==id){S.borrar=null;avBorra(id)}else{S.borrar=id}}
+  else if(b.dataset.al){S.alta=true;S.altaRes=null}
+  else if(b.dataset.ab){S.alta=false;S.altaRes=null}
+  else if(b.dataset.aa){if(!S.altaBusy)altaRun();return}
   else if(b.dataset.vo){S.vac=true}
   else if(b.dataset.vb){S.vac=false}
   else if(b.dataset.vc){const a=$("vo"),n=$("vn");if(!a||!n||!a.value||!n.value)return;vacGuarda(S.y,[...vacLee(S.y),a.value+">"+n.value])}
@@ -258,10 +326,11 @@ document.addEventListener("click",e=>{
   else if(b.id=="who"){auth.signOut();return}
   else if(b.dataset.s){let nm=S.mes+ +b.dataset.s,ny=S.y;if(nm<0){nm=11;ny--}else if(nm>11){nm=0;ny++}if(ANIOS.includes(ny)){S.mes=nm;S.y=ny;S.dia=null}}
   else if(b.dataset.y){const ny=S.y+ +b.dataset.y;if(ANIOS.includes(ny))S.y=ny}
-  else if(b.dataset.n){S.tab=b.dataset.n;S.mes=null;S.dia=null;S.vac=false;if(b.dataset.n=="turnos"||b.dataset.n=="noches")S.turno=null}
+  else if(b.dataset.n){S.tab=b.dataset.n;S.mes=null;S.dia=null;S.vac=false;S.alta=false;if(b.dataset.n=="turnos"||b.dataset.n=="noches")S.turno=null}
   else if(b.id=="back"){if(S.vac)S.vac=false;else if(S.mes!=null){S.mes=null;S.dia=null}else if(S.tab=="cal"&&S.turno){S.tab=grupoDe(S.turno);S.turno=null}else S.tab="turnos"}
   const st=$("main").scrollTop;vista();if(b.dataset.d)$("main").scrollTop=st;
 });
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.id=="altaf"&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{const a=document.getElementById("altacsv");if(a)a.value=r.result};r.readAsText(t.files[0],"utf-8")}});
 document.addEventListener("input",e=>{
   const f=e.target.dataset&&e.target.dataset.f;if(!f||S.mes==null||!S.dia)return;
   const v=ld(S.mes,S.dia);v[f]=e.target.type=="checkbox"?e.target.checked:e.target.value;
