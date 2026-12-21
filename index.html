@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="2027-20261220b">
+<meta name="app-version" content="2027-20261220d">
 <title>Comité ACERINOX Gavà</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192-v4.png">
@@ -88,6 +88,7 @@ footer button.on{color:#fff;text-shadow:0 0 8px rgba(120,170,255,.8)}
 .d{color:#0a1b46;text-shadow:none;background-image:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 50%,rgba(0,0,0,.10))}
 .FR{background-color:var(--FR)}.X{background-color:var(--X);color:#fff}.d.V{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 .ck input:checked:after{border-color:#fff}
+.mb{padding:10px 0;border-top:1px solid #9fb0cc;font-size:16px;font-weight:600;color:var(--ink)}.note b+.mb{border-top:0}
 </style>
 </head>
 <body>
@@ -107,7 +108,7 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyA4zE7QToLdh4T7XVO0260M1cDIsdBR9-4",authDoma
 const DATA={"2027":{"Turno A":["DSDMMDTTSDMMMMMSDMMMMMSDTTTTTSD","TTTTTSDMMMMMSDMMMMMSDTTTTTSD","TTTTTSDMMMMMSDMMMMMSDMMMFDSDDTT","TTSDMMMMMSDMMMMMSDTTTTTSDTTTTT","DDMMMMMSDMMMMMSDDTTTTSDTTTTTSDM","MMMMSDMMMMMSDTTTTTSDTTFDFSDMMM","MMSDMMMMMSDTTTTTSDTTTTTSDVVVVVV","VVVVVVVVVVVVVVVVVVVVVVMMMMMSDMM","MMMSDMMMMMDDTTTTTSDTTTTDSDMMMM","MSDMMMMMSDFDTTTSDTTTTTSDMMMMMSD","DMMMMSDTTTTTSDTTTTTSDMMMMMSDMM","MMMSDDFDTTSDTTTTTSDMMMMVSDFFFFV"],"Turno B":["DSDFFDMMSDTTTTTSDTTTTTSDMMMMMSD","MMMMMSDTTTTTSDTTTTTSDMMMMMSD","MMMMMSDTTTTTSDTTTTTSDTTFFDSDDMM","MMSDTTTTTSDTTTTTSDMMMMMSDMMMMM","DDTTTTTSDTTTTTSDDMMMMSDMMMMMSDT","TTTTSDTTTTTSDMMMMMSDMMMDFSDTTT","TTSDTTTTTSDMMMMMSDMMMMMSDMMMMMS","DVVVVVVVVVVVVVVVVVVVVVVVVVVVVTT","TTTSDTTTTTDDMMMMMSDMMMMDSDTTTT","TSDTTTTTSDMDMMMSDMMMMMSDTTTTTSD","DTTTTSDMMMMMSDMMMMMSDTTTTTSDTT","TTTSDDFDMMSDMMMMMSDTTTTVDDFFFFV"],"Noche 1":["DSD--D--SDMMMMMSDNNNNNSDNNNNNSD","TTTTTSDTTTTTSDMMMMMSDMMMMMSD","NNNNNSDNNNNNSDTTTTTSD----DSDDMM","MMSDMMMMMSDNNNNNSDNNNNNSDTTTTT","DDTTTTTSDMMMMMSDDMMMMSDNNNNNSDN","NNNNSDTTTTTSDTTTTTSD---D-SDMMM","MMSDNNNNNSDNNNNNSDTTTTTSD-----V","V-----VV-----VV-----VV-----SDTT","TTTSDMMMMMDDMMMMMSDNNNNDSDNNNN","NSDTTTTTSDFDTTTSDMMMMMSDMMMMMSD","DNNNNSDNNNNNSDTTTTTSDTTTTTSDMM","MMMSDD-D--SDNNNNNSD----VSD----V"],"Noche 2":["DSD--D--SDTTTTTSDMMMMMSDMMMMMSD","NNNNNSDNNNNNSDTTTTTSDTTTTTSD","MMMMMSDMMMMMSDNNNNNSD----DSDDTT","TTSDTTTTTSDMMMMMSDMMMMMSDNNNNN","DDNNNNNSDTTTTTSDDTTTTSDMMMMMSDM","MMMMSDNNNNNSDNNNNNSD---D-SDTTT","TTSDMMMMMSDMMMMMSDNNNNNSD-----V","V-----VV-----VV-----VV-----SDNN","NNNSDTTTTTDDTTTTTSDMMMMDSDMMMM","MSDNNNNNSDFDNNNSDTTTTTSDTTTTTSD","DMMMMSDMMMMMSDNNNNNSDNNNNNSDTT","TTTSDD-D--SDMMMMMSD----VSD----V"],"Noche 3":["DSD--D--SDNNNNNSDTTTTTSDTTTTTSD","MMMMMSDMMMMMSDNNNNNSDNNNNNSD","TTTTTSDTTTTTSDMMMMMSD----DSDDNN","NNSDNNNNNSDTTTTTSDTTTTTSDMMMMM","DDMMMMMSDNNNNNSDDNNNNSDTTTTTSDT","TTTTSDMMMMMSDMMMMMSD---D-SDNNN","NNSDTTTTTSDTTTTTSDMMMMMSD-----V","V-----VV-----VV-----VV-----SDMM","MMMSDNNNNNDDNNNNNSDTTTTDSDTTTT","TSDMMMMMSDMDMMMSDNNNNNSDNNNNNSD","DTTTTSDTTTTTSDMMMMMSDMMMMMSDNN","NNNSDD-D--SDTTTTTSD----VSD----V"]}};
 const AVISOS_ACTIVO=false;  // pon true para volver a mostrar la pestaña Avisos
 const VAC_ACTIVO=false;  // pon true cuando quieras activar el botón "Cambio de vacaciones"
-const VERSION="2027-20261220b";
+const VERSION="2027-20261220d";
 const GRUPOS={turnos:["Turno A","Turno B"],noches:["Noche 1","Noche 2","Noche 3"]};
 const grupoDe=t=>t&&t.indexOf("Noche")==0?"noches":"turnos";
 const misNoches=()=>((S.user&&S.user.noche)||"").split(",").map(s=>s.trim()).filter(Boolean);
@@ -263,7 +264,10 @@ async function altaRun(){
   for(const f of filas){
     const err=altaValida(f);
     if(err){S.altaRes.push({m:`✘ ${f.nombre||"(fila sin nombre)"}: ${err}`,k:0});mal++;vista();continue}
-    if(f.email==mio){S.altaRes.push({m:`– ${f.nombre}: es tu propia cuenta, no se toca`,k:2});vista();continue}
+    if(f.email==mio){
+      try{await db.collection("usuarios").doc(auth.currentUser.uid).set({nombre:f.nombre,turno:f.turno,noche:f.noche},{merge:true});S.altaRes.push({m:`✔ ${f.nombre}: es tu cuenta; se han actualizado tu nombre, turno y noche (la contraseña y el permiso de administrador no se tocan)`,k:1});ok++}
+      catch(e){S.altaRes.push({m:`✘ ${f.nombre}: ${altaError(e)}`,k:0});mal++}
+      vista();continue}
     try{
       let uid,nota="cuenta creada";
       try{uid=(await a2.createUserWithEmailAndPassword(f.email,f.pwd)).user.uid}
@@ -284,6 +288,9 @@ function altaHtml(){
 function cuentaHtml(){
   return`<div class="note"><b>Mi cuenta</b>Cambiar mi contraseña<label>Contraseña nueva<input id="cp1" type="password" autocomplete="new-password" placeholder="Al menos 6 caracteres"></label><label>Repite la contraseña nueva<input id="cp2" type="password" autocomplete="new-password"></label><button class="turn" data-cp="1" style="margin-top:14px">Cambiar contraseña</button>${S.cmsg?`<p style="margin:10px 0 0;font-weight:600">${esc(S.cmsg)}</p>`:""}</div><button class="lnk" data-so="1">Cerrar sesión</button>`;
 }
+// Miembros del comité. Para añadir contacto a alguien: {n:"Nombre",tel:"600000000",mail:"correo@ejemplo.com"}
+const COMITE=[{n:"Antonio Pérez Blanch"},{n:"Víctor Pérez García"},{n:"Carlos Vives Serna"}];
+const comiteHtml=()=>`<div class="note"><b>Miembros del comité</b>${COMITE.map(m=>`<div class="mb">${esc(m.n)}${m.tel?` · <a href="tel:${esc(m.tel)}">${esc(m.tel)}</a>`:""}${m.mail?` · <a href="mailto:${esc(m.mail)}">${esc(m.mail)}</a>`:""}</div>`).join("")}</div>`;
 function vista(){
   let h="";
   $("un").textContent=S.user?S.user.n:"";
@@ -305,7 +312,7 @@ function vista(){
   }else if(S.tab=="avisos"){
     h=avisosHtml();
   }else{
-    h=`<h2>Comité</h2>`+(S.user.admin?altaHtml():`<div class="card">Aquí irán los miembros del comité y sus datos de contacto.</div>`)+cuentaHtml();
+    h=`<h2>Comité</h2>`+comiteHtml()+(S.user.admin?altaHtml():"")+cuentaHtml();
   }
   $("main").className=(S.user&&S.tab=="cal"&&S.turno)?(grupoDe(S.turno)=="noches"?"g-n":"g-ab"):"";
   $("main").innerHTML=h;
